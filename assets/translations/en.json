@@ -1,0 +1,21 @@
+{
+  "app_name": "Derma Spy",
+  "welcome": "Welcome",
+  "hello": "Hello",
+  "error": "Error",
+  "success": "Success",
+  "loading": "Loading...",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "back": "Back",
+  "home": "Home",
+  "email_required": "Email is required",
+  "email_invalid": "Invalid email address",
+  "password_required": "Password is required",
+  "password_min_length": "Password must be at least 6 characters",
+  "retry": "Retry"
+}
+

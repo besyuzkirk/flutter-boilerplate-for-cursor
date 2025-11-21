@@ -1,0 +1,182 @@
+# Derma Spy - Cursor Rules
+
+## Genel Kurallar
+
+### Lokalizasyon ve Hardcoded Değerler
+- **ASLA hardcoded string kullanma!** Tüm kullanıcıya gösterilen metinler lokalizasyon dosyalarında tutulmalıdır.
+- Tüm string değerler `assets/translations/` klasöründeki JSON dosyalarında tanımlanmalıdır.
+- String'leri kullanırken mutlaka `.tr()` extension'ını kullan: `'welcome'.tr()`
+- Eğer bir string lokalizasyon dosyasında yoksa, önce ekle, sonra kullan.
+- Hata mesajları, başlıklar, buton metinleri, placeholder'lar - HİÇBİRİ hardcoded olmamalı.
+
+### Kod Organizasyonu
+- Clean Architecture prensiplerine uygun kod yaz.
+- Her feature kendi klasöründe olmalı: `lib/features/{feature_name}/`
+- Feature içinde katmanlar: `data/`, `domain/`, `presentation/`
+- Shared kod `lib/shared/` altında olmalı.
+- Core utilities `lib/core/` altında olmalı.
+
+### State Management
+- **ASLA StatefulWidget kullanma!** Tüm state yönetimi Riverpod ile yapılmalıdır.
+- **ASLA setState() kullanma!** State değişiklikleri Riverpod provider'ları ile yönetilmelidir.
+- **ASLA ValueNotifier, ChangeNotifier, StreamController kullanma!** Tüm state management Riverpod ile yapılmalıdır.
+- Provider'lar `lib/app/providers/` veya feature-specific provider klasörlerinde olmalı.
+- `@riverpod` annotation kullanarak code generation'dan faydalan.
+- Widget'larda state okumak için `ref.watch()`, değiştirmek için `ref.read()` kullan.
+- ConsumerWidget veya ConsumerStatefulWidget kullan, StatelessWidget veya StatefulWidget yerine.
+
+### Routing
+- GoRouter kullanılmalı, tüm route'lar `lib/app/router/app_router.dart` içinde tanımlanmalı.
+- Route path'leri `AppConstants` içinde tanımlanmalı, hardcoded olmamalı.
+
+### Veritabanı ve Storage
+- Hive kullanılmalı local storage için.
+- Tüm Hive box isimleri `AppConstants` içinde tanımlanmalı.
+- Model'ler `@HiveType` annotation ile işaretlenmeli.
+
+### Firebase
+- Firebase servisleri `lib/core/services/firebase_service.dart` içinde organize edilmeli.
+- Collection isimleri `AppConstants` içinde tanımlanmalı.
+
+### Theme ve Styling
+- **ASLA direkt renk kullanma!** (Colors.red, Colors.blue, Color(0xFF000000) gibi)
+- **ASLA hardcoded renk değerleri kullanma!** Tüm renkler theme'den alınmalıdır.
+- Theme `lib/core/theme/app_theme.dart` içinde tanımlanmalı.
+- Renkler, fontlar, spacing'ler theme'de olmalı, hardcoded olmamalı.
+- Renkleri kullanırken mutlaka `Theme.of(context).colorScheme.xxx` veya `Theme.of(context).xxx` kullan.
+- Light ve dark theme için ayrı renkler tanımlanmalı, her zaman theme'den alınmalıdır.
+- Material 3 ColorScheme kullanılmalı, direkt Colors sınıfından renk alınmamalı.
+
+### Constants
+- Tüm sabit değerler `lib/core/constants/app_constants.dart` içinde olmalı.
+- Magic number'lar, string'ler, path'ler - hepsi constants'ta olmalı.
+
+### Error Handling
+- Custom exception'lar `lib/core/exceptions/` altında tanımlanmalı.
+- Hata mesajları lokalizasyon dosyalarında olmalı.
+
+### Best Practices
+- Widget'ları küçük ve tek sorumluluk prensibi ile yaz.
+- Gereksiz rebuild'leri önlemek için `const` constructor'ları kullan.
+- Extension'lar `lib/core/extensions/` altında olmalı.
+- Utility fonksiyonlar `lib/core/utils/` altında olmalı.
+
+### Örnekler
+
+❌ YANLIŞ:
+```dart
+Text('Hoş Geldiniz')
+AppBar(title: Text('Ana Sayfa'))
+```
+
+✅ DOĞRU:
+```dart
+Text('welcome'.tr())
+AppBar(title: Text('home'.tr()))
+```
+
+❌ YANLIŞ:
+```dart
+Navigator.pushNamed(context, '/home');
+```
+
+✅ DOĞRU:
+```dart
+context.go(AppConstants.routeHome);
+```
+
+❌ YANLIŞ:
+```dart
+Hive.box('user');
+```
+
+✅ DOĞRU:
+```dart
+HiveService.getUserBox();
+```
+
+❌ YANLIŞ (State Management):
+```dart
+class MyWidget extends StatefulWidget {
+  @override
+  _MyWidgetState createState() => _MyWidgetState();
+}
+
+class _MyWidgetState extends State<MyWidget> {
+  int counter = 0;
+  
+  void increment() {
+    setState(() {
+      counter++;
+    });
+  }
+}
+```
+
+✅ DOĞRU (State Management):
+```dart
+@riverpod
+class Counter extends _$Counter {
+  @override
+  int build() => 0;
+  
+  void increment() => state++;
+}
+
+class MyWidget extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counter = ref.watch(counterProvider);
+    return ElevatedButton(
+      onPressed: () => ref.read(counterProvider.notifier).increment(),
+      child: Text('$counter'),
+    );
+  }
+}
+```
+
+❌ YANLIŞ (Theme/Renk):
+```dart
+Container(
+  color: Colors.blue,
+  child: Text(
+    'Hello',
+    style: TextStyle(color: Colors.red),
+  ),
+)
+```
+
+✅ DOĞRU (Theme/Renk):
+```dart
+Container(
+  color: Theme.of(context).colorScheme.primary,
+  child: Text(
+    'Hello',
+    style: TextStyle(
+      color: Theme.of(context).colorScheme.onPrimary,
+    ),
+  ),
+)
+```
+
+❌ YANLIŞ (Theme/Renk):
+```dart
+Icon(Icons.home, color: Color(0xFF000000))
+```
+
+✅ DOĞRU (Theme/Renk):
+```dart
+Icon(
+  Icons.home,
+  color: Theme.of(context).colorScheme.onSurface,
+)
+```
+
+## Özet
+- **Hiçbir şey hardcoded olmayacak!**
+- **Her şey lokalizasyonda tutulacak!**
+- **Clean Architecture prensiplerine uyulacak!**
+- **Constants kullanılacak!**
+- **Tüm state management Riverpod ile yapılacak! (ASLA StatefulWidget/setState kullanılmayacak!)**
+- **Tüm renkler theme'den alınacak! (ASLA direkt renk kullanılmayacak!)**
+

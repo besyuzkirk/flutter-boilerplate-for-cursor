@@ -1,0 +1,21 @@
+{
+  "app_name": "Derma Spy",
+  "welcome": "Hoş Geldiniz",
+  "hello": "Merhaba",
+  "error": "Hata",
+  "success": "Başarılı",
+  "loading": "Yükleniyor...",
+  "cancel": "İptal",
+  "confirm": "Onayla",
+  "save": "Kaydet",
+  "delete": "Sil",
+  "edit": "Düzenle",
+  "back": "Geri",
+  "home": "Ana Sayfa",
+  "email_required": "E-posta gereklidir",
+  "email_invalid": "Geçersiz e-posta adresi",
+  "password_required": "Şifre gereklidir",
+  "password_min_length": "Şifre en az 6 karakter olmalıdır",
+  "retry": "Tekrar Dene"
+}
+
